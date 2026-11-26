@@ -1,8 +1,9 @@
 import problems as prb
 import algorithms as alg
 import numpy as np
+import copy
 
-compsToRun = [4]
+compsToRun = [5]
 
 
 def compare_random_agents(num_games=100):
@@ -559,6 +560,135 @@ def evaluate_gridgario(
 
     return wins / num_games
 
+
+def train_gridgario_approx(
+    num_games=5000,
+    eval_interval=250
+):
+
+    learner = alg.ApproximateAgent()
+
+    history = {
+        "games": [],
+        "weights": [],
+        "avg_weight": [],
+        "win_rate": []
+    }
+
+    for game_num in range(num_games):
+        agar = prb.Agar()
+            
+        while not agar.isTerminal():
+            previous_mass = agar.player_mass
+            action = learner.getMove(
+                agar
+            )
+
+            old_agar = copy.deepcopy(
+                agar
+            )
+
+            agar.doMove(action)
+            reward = 0
+
+            if ( agar.player_mass > previous_mass ):
+                reward += 1
+
+            if agar.isTerminal():
+
+                if (agar.getWinner() == 0):
+
+                    reward += 10
+
+                else:
+
+                    reward -= 10
+
+            learner.update(
+                old_agar,
+                action,
+                reward,
+                agar
+            )
+
+        learner.decayEpsilon()
+
+        if (
+            (game_num + 1)
+            %
+            eval_interval
+            ==
+            0
+        ):
+
+            win_rate = (
+                evaluate_gridgario_approx(
+                    learner,
+                    200
+                )
+            )
+
+            history["games"].append(
+                game_num + 1
+            )
+
+            history["weights"].append(
+                len(
+                    learner.weights
+                )
+            )
+
+            history["avg_weight"].append(
+                learner.getAverageWeight()
+            )
+
+            history["win_rate"].append(
+                win_rate
+            )
+
+            print(
+
+                f"Games:{game_num+1} "
+
+                f"Weights:{len(learner.weights)} "
+
+                f"AvgW:{learner.getAverageWeight():.3f} "
+
+                f"WinRate:{win_rate:.3f}"
+
+            )
+
+    return learner, history
+
+def evaluate_gridgario_approx(
+    learner,
+    num_games=200
+):
+
+    learner.setEvaluationMode()
+
+    old_epsilon = learner.epsilon
+
+    learner.epsilon = 0
+
+    wins = 0
+
+    for _ in range(num_games):
+        agar = prb.Agar()
+        while not agar.isTerminal():
+            action = learner.getMove(agar)
+            agar.doMove(action)
+
+        if (agar.getWinner() == 0):
+            wins += 1
+
+    learner.epsilon = old_epsilon
+
+    learner.setTrainingMode()
+
+    return wins / num_games
+
+
 if __name__ == "__main__":
 
     if 0 in compsToRun:
@@ -661,4 +791,45 @@ if __name__ == "__main__":
                 f"States:{s:5d} "
                 f"AvgQ:{q:.3f} "
                 f"WinRate:{w:.3f}"
+            )
+
+    if 5 in compsToRun:
+    
+        print(
+            "\n===== APPROX GRIDGARIO =====\n"
+        )
+    
+        learner, history = (
+            train_gridgario_approx(
+                num_games=5000,
+                eval_interval=250
+            )
+        )
+    
+        print(
+            "\n===== APPROX HISTORY =====\n"
+        )
+    
+        for g, w, aw, wr in zip(
+    
+            history["games"],
+    
+            history["weights"],
+    
+            history["avg_weight"],
+    
+            history["win_rate"]
+    
+        ):
+    
+            print(
+    
+                f"Games:{g:5d} "
+    
+                f"Weights:{w:5d} "
+    
+                f"AvgW:{aw:.3f} "
+    
+                f"WinRate:{wr:.3f}"
+    
             )

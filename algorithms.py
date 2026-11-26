@@ -144,3 +144,201 @@ class TabularAgent:
             return 0
 
         return total / count
+
+
+class ApproximateAgent:
+
+    def __init__(
+        self,
+        alpha=0.1,
+        gamma=0.95,
+        epsilon=0.1
+    ):
+
+        self.weights = {}
+
+        self.alpha = alpha
+        self.gamma = gamma
+        self.epsilon = epsilon
+
+        self.learningEnabled = True
+
+    def __str__(self):
+
+        return "Approximate Q Agent"
+
+    def setTrainingMode(self):
+
+        self.learningEnabled = True
+
+    def setEvaluationMode(self):
+
+        self.learningEnabled = False
+
+    def decayEpsilon(
+        self,
+        decayRate=0.9995,
+        minimum=0.01
+    ):
+
+        self.epsilon = max(
+            minimum,
+            self.epsilon * decayRate
+        )
+
+    def getFeatures(
+        self,
+        problem,
+        action
+    ):
+    
+        state = problem.getDiscreteFeatures()
+    
+        features = {}
+    
+        features["bias"] = 1
+    
+        features[
+            f"food_{state[0]}_act_{action}"
+        ] = 1
+    
+        features[
+            f"enemy_{state[1]}_act_{action}"
+        ] = 1
+    
+        features[
+            f"distance_{state[2]}_act_{action}"
+        ] = 1
+    
+        features[
+            f"mass_{state[3]}_act_{action}"
+        ] = 1
+    
+        return features
+
+    def getQValue(
+        self,
+        problem,
+        action
+    ):
+
+        features = self.getFeatures(
+            problem,
+            action
+        )
+
+        q = 0
+
+        for feature in features:
+
+            if feature not in self.weights:
+
+                self.weights[feature] = 0
+
+            q += (
+                self.weights[feature]
+                *
+                features[feature]
+            )
+
+        return q
+
+    def getMove(self, problem):
+
+        legal_moves = problem.getLegalMoves()
+
+        if (
+            random.random()
+            <
+            self.epsilon
+        ):
+
+            return random.choice(
+                legal_moves
+            )
+
+        best_move = legal_moves[0]
+
+        best_q = self.getQValue(
+            problem,
+            best_move
+        )
+
+        for move in legal_moves:
+
+            q = self.getQValue(
+                problem,
+                move
+            )
+
+            if q > best_q:
+
+                best_q = q
+
+                best_move = move
+
+        return best_move
+
+    def update(
+        self,
+        problem,
+        action,
+        reward,
+        next_problem
+    ):
+
+        if not self.learningEnabled:
+
+            return
+
+        current_q = self.getQValue(
+            problem,
+            action
+        )
+
+        future_q = 0
+
+        if not next_problem.isTerminal():
+
+            future_q = max(
+
+                self.getQValue(
+                    next_problem,
+                    move
+                )
+
+                for move in
+                next_problem.getLegalMoves()
+
+            )
+
+        difference = (reward + self.gamma * future_q - current_q)
+
+        features = self.getFeatures(
+            problem,
+            action
+        )
+
+        for feature in features:
+            if feature not in self.weights:
+                self.weights[feature] = 0
+
+            self.weights[feature] += (self.alpha * difference * features[feature])
+
+    def getAverageWeight(self):
+        if len(self.weights) == 0:
+
+            return 0
+
+        return sum( self.weights.values() ) / len(self.weights)
+
+    def showWeights(self):
+    
+        for feature, weight in sorted(
+            self.weights.items()
+        ):
+    
+            print(
+                f"{feature}: "
+                f"{weight:.3f}"
+            )
