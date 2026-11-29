@@ -185,7 +185,7 @@ class ApproximateAgent:
             minimum,
             self.epsilon * decayRate
         )
-    
+        
     def getFeatures(
         self,
         problem,
@@ -198,10 +198,33 @@ class ApproximateAgent:
     
         features["bias"] = 1
     
+        #
+        # Existing generic features
+        #
+    
         for i, value in enumerate(state):
     
             features[
-                f"f{i}_{value}_a_{action}"] = 1
+                f"f{i}_{value}_a_{action}"
+            ] = 1
+    
+        #
+        # Pairwise interaction features
+        #
+        # Approximation often needs a little
+        # extra expressiveness beyond pure
+        # independent factors.
+        #
+    
+        for i in range(len(state)):
+    
+            for j in range(i + 1, len(state)):
+    
+                features[
+                    f"f{i}_{state[i]}_"
+                    f"f{j}_{state[j]}_"
+                    f"a_{action}"
+                ] = 1
     
         return features
 

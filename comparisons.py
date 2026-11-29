@@ -761,13 +761,7 @@ def train_pong_approx(
 
         learner.decayEpsilon()
 
-        if (
-            (game_num + 1)
-            %
-            eval_interval
-            ==
-            0
-        ):
+        if ((game_num + 1)%eval_interval==0):
 
             win_rate = (
                 evaluate_pong_approx(
@@ -775,6 +769,18 @@ def train_pong_approx(
                     200
                 )
             )
+            
+            if (game_num + 1) % 5000 == 0:
+            
+                print(
+                    "\n===== WEIGHTS =====\n"
+                )
+            
+                learner.showWeights()
+            
+                print(
+                    "\n===================\n"
+                )
 
             history["games"].append(
                 game_num + 1
