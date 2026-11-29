@@ -393,7 +393,7 @@ class Pong:
         self,
         width=40,
         height=20,
-        numBalls=4
+        numBalls=1
         ):
     
         self.width = width

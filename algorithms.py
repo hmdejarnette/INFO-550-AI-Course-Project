@@ -150,7 +150,7 @@ class ApproximateAgent:
 
     def __init__(
         self,
-        alpha=0.1,
+        alpha=0.01,
         gamma=0.95,
         epsilon=0.1
     ):
@@ -185,7 +185,7 @@ class ApproximateAgent:
             minimum,
             self.epsilon * decayRate
         )
-
+    
     def getFeatures(
         self,
         problem,
@@ -198,21 +198,10 @@ class ApproximateAgent:
     
         features["bias"] = 1
     
-        features[
-            f"food_{state[0]}_act_{action}"
-        ] = 1
+        for i, value in enumerate(state):
     
-        features[
-            f"enemy_{state[1]}_act_{action}"
-        ] = 1
-    
-        features[
-            f"distance_{state[2]}_act_{action}"
-        ] = 1
-    
-        features[
-            f"mass_{state[3]}_act_{action}"
-        ] = 1
+            features[
+                f"f{i}_{value}_a_{action}"] = 1
     
         return features
 
