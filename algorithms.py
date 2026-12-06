@@ -204,9 +204,7 @@ class ApproximateAgent:
     
         for i, value in enumerate(state):
     
-            features[
-                f"f{i}_{value}_a_{action}"
-            ] = 1
+            features[f"f{i}_{value}_a_{action}"] = 1
     
         #
         # Pairwise interaction features
@@ -215,16 +213,22 @@ class ApproximateAgent:
         # extra expressiveness beyond pure
         # independent factors.
         #
-    
+            
         for i in range(len(state)):
-    
+        
             for j in range(i + 1, len(state)):
-    
+        
                 features[
                     f"f{i}_{state[i]}_"
                     f"f{j}_{state[j]}_"
                     f"a_{action}"
                 ] = 1
+        
+        for i in range(len(state)):
+        
+            features[
+                f"state_{state}_a_{action}"
+            ] = 1
     
         return features
 

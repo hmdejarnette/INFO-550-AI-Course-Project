@@ -3,7 +3,7 @@ import algorithms as alg
 import numpy as np
 import copy
 
-compsToRun = [6]
+compsToRun = [9]
 
 
 def compare_random_agents(num_games=100):
@@ -186,7 +186,8 @@ def evaluate_tictactoe(
 
 def train_snake(
     num_games=100,
-    eval_interval=25
+    eval_interval=25,
+    boardSize=10
 ):
 
     learner = alg.TabularAgent()
@@ -199,7 +200,10 @@ def train_snake(
     }
 
     for game_num in range(num_games):
-        snake = prb.Snake()
+        snake = prb.Snake(
+            width=boardSize,
+            height=boardSize
+        )
         previous_score = 0
   
         lifetime = 0
@@ -235,9 +239,12 @@ def train_snake(
         learner.decayEpsilon()
 
         if (game_num + 1) % eval_interval == 0:
-            avg_score, avg_lifetime = evaluate_snake(
-                learner,
-                100
+            avg_score, avg_lifetime = (
+                evaluate_snake(
+                    learner,
+                    200,
+                    boardSize
+                )
             )
 
             history["games"].append(
@@ -267,7 +274,8 @@ def train_snake(
 
 def evaluate_snake(
     learner,
-    num_games=100
+    num_games=100,
+    boardSize=10
 ):
 
     learner.setEvaluationMode()
@@ -277,7 +285,10 @@ def evaluate_snake(
     total_lifetime = 0
 
     for _ in range(num_games):
-        snake = prb.Snake()
+        snake = prb.Snake(
+            width=boardSize,
+            height=boardSize
+        )
         lifetime = 0
         max_steps = 1000
         
@@ -301,7 +312,8 @@ def evaluate_snake(
 
 def train_pong(
     num_games=5000,
-    eval_interval=250
+    eval_interval=250,
+    numBalls=1
 ):
 
     learner = alg.TabularAgent()
@@ -317,7 +329,7 @@ def train_pong(
 
     for game_num in range(num_games):
 
-        pong = prb.Pong()
+        pong = prb.Pong(numBalls=numBalls)
 
         while not pong.isTerminal():
 
@@ -390,7 +402,8 @@ def train_pong(
 
 def evaluate_pong(
     learner,
-    num_games=500
+    num_games=500,
+    numBalls=1
 ):
     np.random.seed(42)
     learner.setEvaluationMode()
@@ -405,8 +418,7 @@ def evaluate_pong(
 
     for _ in range(num_games):
 
-        pong = prb.Pong()
-
+        pong = prb.Pong(numBalls=numBalls)
         while not pong.isTerminal():
 
             action = learner.getMove(pong)
@@ -433,7 +445,9 @@ def evaluate_pong(
 
 def train_gridgario(
     num_games=5000,
-    eval_interval=250
+    eval_interval=250,
+    boardSize=10,
+    foodCount=5
 ):
 
     learner = alg.TabularAgent()
@@ -447,7 +461,7 @@ def train_gridgario(
 
     for game_num in range(num_games):
 
-        agar = prb.Agar()
+        agar = prb.Agar(boardSize=boardSize, foodCount=foodCount)
 
         while not agar.isTerminal():
 
@@ -529,7 +543,9 @@ def train_gridgario(
   
 def evaluate_gridgario(
     learner,
-    num_games=200
+    num_games=200,
+    boardSize=20,
+    foodCount=5
 ):
 
     learner.setEvaluationMode()
@@ -542,7 +558,7 @@ def evaluate_gridgario(
 
     for _ in range(num_games):
 
-        agar = prb.Agar()
+        agar = prb.Agar(boardSize=boardSize, foodCount=foodCount)
 
         while not agar.isTerminal():
 
@@ -563,7 +579,9 @@ def evaluate_gridgario(
 
 def train_gridgario_approx(
     num_games=5000,
-    eval_interval=250
+    eval_interval=250,
+    boardSize=20,
+    foodCount=5
 ):
 
     learner = alg.ApproximateAgent()
@@ -576,7 +594,7 @@ def train_gridgario_approx(
     }
 
     for game_num in range(num_games):
-        agar = prb.Agar()
+        agar = prb.Agar(boardSize=boardSize, foodCount=foodCount)
             
         while not agar.isTerminal():
             previous_mass = agar.player_mass
@@ -662,7 +680,9 @@ def train_gridgario_approx(
 
 def evaluate_gridgario_approx(
     learner,
-    num_games=200
+    num_games=200,
+    boardSize=20,
+    foodCount=5
 ):
 
     learner.setEvaluationMode()
@@ -674,7 +694,7 @@ def evaluate_gridgario_approx(
     wins = 0
 
     for _ in range(num_games):
-        agar = prb.Agar()
+        agar = prb.Agar(boardSize=boardSize, foodCount=foodCount)
         while not agar.isTerminal():
             action = learner.getMove(agar)
             agar.doMove(action)
@@ -691,7 +711,8 @@ def evaluate_gridgario_approx(
 
 def train_pong_approx(
     num_games=5000,
-    eval_interval=250
+    eval_interval=250,
+    numBalls=1
 ):
 
     learner = alg.ApproximateAgent(
@@ -707,7 +728,7 @@ def train_pong_approx(
 
     for game_num in range(num_games):
 
-        pong = prb.Pong()
+        pong = prb.Pong(numBalls=numBalls)
 
         while not pong.isTerminal():
 
@@ -769,18 +790,6 @@ def train_pong_approx(
                     200
                 )
             )
-            
-            if (game_num + 1) % 5000 == 0:
-            
-                print(
-                    "\n===== WEIGHTS =====\n"
-                )
-            
-                learner.showWeights()
-            
-                print(
-                    "\n===================\n"
-                )
 
             history["games"].append(
                 game_num + 1
@@ -816,7 +825,8 @@ def train_pong_approx(
 
 def evaluate_pong_approx(
     learner,
-    num_games=200
+    num_games=200,
+    numBalls=1
 ):
 
     learner.setEvaluationMode()
@@ -828,9 +838,9 @@ def evaluate_pong_approx(
     wins = 0
 
     for _ in range(num_games):
-
-        pong = prb.Pong()
-
+  
+        pong = prb.Pong(numBalls=numBalls)
+        
         while not pong.isTerminal():
 
             action = learner.getMove(
@@ -860,6 +870,331 @@ def evaluate_pong_approx(
     return wins / num_games
 
 
+def train_snake_approx(
+    num_games=5000,
+    eval_interval=250,
+    boardSize=10
+):
+
+    learner = alg.ApproximateAgent(
+        alpha=0.01
+    )
+
+    history = {
+        "games": [],
+        "weights": [],
+        "avg_weight": [],
+        "avg_score": [],
+        "avg_lifetime": []
+    }
+
+    max_steps = 1000
+
+    for game_num in range(num_games):
+
+        snake = prb.Snake(
+            width=boardSize,
+            height=boardSize
+        )
+
+        previous_score = 0
+
+        lifetime = 0
+
+        while (
+            not snake.isTerminal()
+            and lifetime < max_steps
+        ):
+
+            old_snake = copy.deepcopy(
+                snake
+            )
+
+            action = learner.getMove(
+                snake
+            )
+
+            snake.doMove(action)
+
+            lifetime += 1
+
+            reward = 0
+
+            # Food reward
+            if snake.score > previous_score:
+
+                reward += 10
+
+                previous_score = snake.score
+
+            # Death penalty
+            if snake.isTerminal():
+
+                reward -= 10
+
+            learner.update(
+
+                old_snake,
+
+                action,
+
+                reward,
+
+                snake
+
+            )
+
+        learner.decayEpsilon()
+
+        if ((game_num + 1)%eval_interval==0):
+
+            avg_score, avg_lifetime = (
+                evaluate_snake_approx(
+                    learner,
+                    200
+                )
+            )
+
+            history["games"].append(
+                game_num + 1
+            )
+
+            history["weights"].append(
+                len(
+                    learner.weights
+                )
+            )
+
+            history["avg_weight"].append(
+                learner.getAverageWeight()
+            )
+
+            history["avg_score"].append(
+                avg_score
+            )
+
+            history["avg_lifetime"].append(
+                avg_lifetime
+            )
+
+            print(
+
+                f"Games:{game_num+1} "
+
+                f"Weights:{len(learner.weights)} "
+
+                f"AvgW:{learner.getAverageWeight():.3f} "
+
+                f"Score:{avg_score:.2f} "
+
+                f"Life:{avg_lifetime:.2f}"
+
+            )
+
+    return learner, history
+
+def evaluate_snake_approx(
+    learner,
+    num_games=200,
+    boardSize=10
+):
+
+    learner.setEvaluationMode()
+
+    old_epsilon = learner.epsilon
+
+    learner.epsilon = 0
+
+    total_score = 0
+
+    total_lifetime = 0
+
+    max_steps = 1000
+
+    for _ in range(num_games):
+
+        snake = prb.Snake(
+            width=boardSize,
+            height=boardSize
+        )
+
+        lifetime = 0
+
+        while (
+            not snake.isTerminal()
+            and lifetime < max_steps
+        ):
+
+            action = learner.getMove(
+                snake
+            )
+
+            snake.doMove(action)
+
+            lifetime += 1
+
+        total_score += snake.score
+
+        total_lifetime += lifetime
+
+    learner.epsilon = old_epsilon
+
+    learner.setTrainingMode()
+
+    return (
+
+        total_score / num_games,
+
+        total_lifetime / num_games
+
+    )
+
+# FIGHT CLUB TIME!
+def run_complexity_study():
+
+    print(
+        "\n===== COMPLEXITY STUDY =====\n"
+    )
+
+    #
+    # PONG
+    #
+
+    pong_levels = [
+
+        ("Pong-1Ball", 1),
+        ("Pong-3Ball", 3),
+        ("Pong-5Ball", 5)
+
+    ]
+
+    for label, balls in pong_levels:
+
+        print(
+            f"\n--- {label} ---\n"
+        )
+
+        learner, history = train_pong(
+            num_games=3000,
+            eval_interval=300,
+            numBalls=balls
+        )
+
+        tabular_perf = sum(
+            history["win_rate"]
+        ) / len(
+            history["win_rate"]
+        )
+        
+        learner, history = train_pong_approx(
+            num_games=3000,
+            eval_interval=300,
+            numBalls=balls
+        )
+
+        approx_perf = sum(
+            history["win_rate"]
+        ) / len(
+            history["win_rate"]
+        )
+
+        print(
+            f"Tabular={tabular_perf:.3f} "
+            f"Approx={approx_perf:.3f}"
+        )
+
+    #
+    # SNAKE
+    #
+
+    snake_levels = [
+
+        ("Snake-10", 10),
+        ("Snake-15", 15),
+        ("Snake-20", 20)
+
+    ]
+
+    for label, size in snake_levels:
+
+        print(
+            f"\n--- {label} ---\n"
+        )
+
+        learner, history = train_snake(
+            num_games=3000,
+            eval_interval=300,
+            boardSize=size
+        )
+
+        tabular_perf = (
+            history["avg_score"][-1]
+        )
+
+        learner, history = train_snake_approx(
+            num_games=3000,
+            eval_interval=300,
+            boardSize=size
+        )
+
+        approx_perf = (
+            history["avg_score"][-1]
+        )
+
+        print(
+            f"Tabular={tabular_perf:.2f} "
+            f"Approx={approx_perf:.2f}"
+        )
+        
+def run_gridgario_study():
+    #
+    # GRIDGARIO
+    #
+
+    agar_levels = [
+
+        ("Agar-5Food", 5),
+        ("Agar-10Food", 10),
+        ("Agar-20Food", 20)
+
+    ]
+
+    for label, foods in agar_levels:
+
+        print(
+            f"\n--- {label} ---\n"
+        )
+
+        learner, history = train_gridgario(
+            num_games=3000,
+            eval_interval=300,
+            foodCount=foods,
+            boardSize=20
+        )
+
+        tabular_avg = sum(
+            history["win_rate"]
+        ) / len(
+            history["win_rate"]
+        )
+
+        learner, history = train_gridgario_approx(
+            num_games=3000,
+            eval_interval=300,
+            foodCount=foods,
+            boardSize=20
+        )
+
+        approx_avg = sum(
+            history["win_rate"]
+        ) / len(
+            history["win_rate"]
+        )
+
+        print(
+            f"Tabular={tabular_avg:.3f} "
+            f"Approx={approx_avg:.3f}"
+        )
 
 if __name__ == "__main__":
 
@@ -1046,3 +1381,57 @@ if __name__ == "__main__":
                 f"WinRate:{wr:.3f}"
     
             )
+
+    if 7 in compsToRun:
+    
+        print(
+            "\n===== APPROX SNAKE =====\n"
+        )
+    
+        learner, history = (
+            train_snake_approx(
+                num_games=5000,
+                eval_interval=250
+            )
+        )
+    
+        print(
+            "\n===== APPROX SNAKE HISTORY =====\n"
+        )
+    
+        for g, w, aw, s, l in zip(
+    
+            history["games"],
+    
+            history["weights"],
+    
+            history["avg_weight"],
+    
+            history["avg_score"],
+    
+            history["avg_lifetime"]
+    
+        ):
+    
+            print(
+    
+                f"Games:{g:5d} "
+    
+                f"Weights:{w:5d} "
+    
+                f"AvgW:{aw:.3f} "
+    
+                f"Score:{s:.2f} "
+    
+                f"Life:{l:.2f}"
+    
+            )
+    
+    if 8 in compsToRun:
+    
+        run_complexity_study()
+        
+        
+    if 9 in compsToRun:
+    
+        run_gridgario_study()

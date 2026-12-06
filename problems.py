@@ -708,10 +708,12 @@ class Pong:
 
 class Agar:
 
-    def __init__(self):
+    def __init__(self,
+                 boardSize=10,
+                 foodCount=5):
 
-        self.width = 20
-        self.height = 20
+        self.width = boardSize
+        self.height = boardSize
 
         self.player_pos = (5, 5)
         self.enemy_pos = (24, 24)
@@ -719,7 +721,7 @@ class Agar:
         self.player_mass = 1
         self.enemy_mass = 1
 
-        self.food_count = 5
+        self.food_count = foodCount
         self.food = []
         # Approximate agario style growth in grid world!
         self.growthPattern = [
@@ -981,14 +983,21 @@ class Agar:
 
         return self.winner
 
-    ## Placeholder for eventual Q stuff..
+    ## State space features
     def getDiscreteFeatures(self):
-
+        
+        pr, pc = self.player_pos
+        
+        row_quad = pr // (self.height // 2)
+        col_quad = pc // (self.width // 2)
+        
         return (
             self.getNearestFoodDirection(),
             self.getEnemyDirection(),
             self.getEnemyDistanceBucket(),
-            self.getMassRelation()
+            self.getMassRelation(),
+            row_quad,
+            col_quad
         )
         
     def getNearestFoodDirection(self): 
