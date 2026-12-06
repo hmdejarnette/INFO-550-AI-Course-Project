@@ -146,6 +146,31 @@ class TabularAgent:
         return total / count
 
 
+# Human-readable names for approximate
+# feature reporting.
+
+GRIDGARIO_FEATURE_MAP = {
+
+    0: "FoodDirection",
+    1: "EnemyDirection",
+    2: "EnemyDistance",
+    3: "MassRelation",
+    4: "RowQuadrant",
+    5: "ColumnQuadrant"
+
+}
+
+PONG_FEATURE_MAP = {
+
+    0: "BallDirection",
+    1: "HorizontalDirection",
+    2: "VerticalDirection",
+    3: "DistanceBucket",
+    4: "PaddleBucket"
+
+}
+
+
 class ApproximateAgent:
 
     def __init__(
@@ -196,42 +221,38 @@ class ApproximateAgent:
     
         features = {}
     
+        #
+        # Bias
+        #
+    
         features["bias"] = 1
     
         #
-        # Existing generic features
+        # Individual feature terms
         #
     
         for i, value in enumerate(state):
     
-            features[f"f{i}_{value}_a_{action}"] = 1
+            features[
+                f"f{i}_{value}_a_{action}"
+            ] = 1
     
         #
-        # Pairwise interaction features
+        # Pairwise interaction terms
         #
-        # Approximation often needs a little
-        # extra expressiveness beyond pure
-        # independent factors.
-        #
-            
+    
         for i in range(len(state)):
-        
+    
             for j in range(i + 1, len(state)):
-        
+    
                 features[
                     f"f{i}_{state[i]}_"
                     f"f{j}_{state[j]}_"
                     f"a_{action}"
                 ] = 1
-        
-        for i in range(len(state)):
-        
-            features[
-                f"state_{state}_a_{action}"
-            ] = 1
     
         return features
-
+  
     def getQValue(
         self,
         problem,
@@ -348,13 +369,78 @@ class ApproximateAgent:
 
         return sum( self.weights.values() ) / len(self.weights)
 
-    def showWeights(self):
+    def showWeights( self, featureMap=None):
     
-        for feature, weight in sorted(
-            self.weights.items()
+        for feature, weight in sorted( self.weights.items() ):
+    
+            readable = feature
+    
+            if featureMap is not None:
+    
+                for idx, name in \
+                    featureMap.items():
+    
+                    readable = readable.replace(
+                        f"f{idx}_",
+                        f"{name}_"
+                    )
+    
+            print(
+                f"{readable}: "
+                f"{weight:.3f}"
+            )
+
+    def showFeatureImportance(
+        self,
+        featureMap
+    ):
+    
+        importance = {}
+    
+        for feature, weight in self.weights.items():
+    
+            if feature == "bias":
+    
+                importance["Bias"] = (
+                    importance.get("Bias", 0)
+                    +
+                    abs(weight)
+                )
+    
+                continue
+    
+            tokens = []
+    
+            for idx, name in featureMap.items():
+    
+                if f"f{idx}_" in feature:
+    
+                    tokens.append(name)
+    
+            if len(tokens) == 0:
+                continue
+    
+            key = " × ".join(
+                sorted(tokens)
+            )
+    
+            importance[key] = (
+                importance.get(key, 0)
+                +
+                abs(weight)
+            )
+    
+        print(
+            "\n===== FEATURE IMPORTANCE =====\n"
+        )
+    
+        for name, value in sorted(
+            importance.items(),
+            key=lambda x: x[1],
+            reverse=True
         ):
     
             print(
-                f"{feature}: "
-                f"{weight:.3f}"
+                f"{name:<40}"
+                f"{value:.3f}"
             )

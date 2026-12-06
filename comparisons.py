@@ -3,7 +3,7 @@ import algorithms as alg
 import numpy as np
 import copy
 
-compsToRun = [9]
+compsToRun = [8]
 
 
 def compare_random_agents(num_games=100):
@@ -1050,10 +1050,10 @@ def evaluate_snake_approx(
     )
 
 # FIGHT CLUB TIME!
-def run_complexity_study():
+def run_pong_study():
 
     print(
-        "\n===== COMPLEXITY STUDY =====\n"
+        "\n===== PONG STUDY =====\n"
     )
 
     #
@@ -1102,51 +1102,16 @@ def run_complexity_study():
             f"Tabular={tabular_perf:.3f} "
             f"Approx={approx_perf:.3f}"
         )
+        
+        learner.showFeatureImportance(
+            alg.PONG_FEATURE_MAP
+        )           
 
-    #
-    # SNAKE
-    #
-
-    snake_levels = [
-
-        ("Snake-10", 10),
-        ("Snake-15", 15),
-        ("Snake-20", 20)
-
-    ]
-
-    for label, size in snake_levels:
-
-        print(
-            f"\n--- {label} ---\n"
-        )
-
-        learner, history = train_snake(
-            num_games=3000,
-            eval_interval=300,
-            boardSize=size
-        )
-
-        tabular_perf = (
-            history["avg_score"][-1]
-        )
-
-        learner, history = train_snake_approx(
-            num_games=3000,
-            eval_interval=300,
-            boardSize=size
-        )
-
-        approx_perf = (
-            history["avg_score"][-1]
-        )
-
-        print(
-            f"Tabular={tabular_perf:.2f} "
-            f"Approx={approx_perf:.2f}"
-        )
         
 def run_gridgario_study():
+    print(
+        "\n===== GRIDGARIO STUDY =====\n"
+    )
     #
     # GRIDGARIO
     #
@@ -1195,6 +1160,11 @@ def run_gridgario_study():
             f"Tabular={tabular_avg:.3f} "
             f"Approx={approx_avg:.3f}"
         )
+        
+        learner.showFeatureImportance(
+            alg.GRIDGARIO_FEATURE_MAP
+        )        
+        
 
 if __name__ == "__main__":
 
@@ -1429,7 +1399,7 @@ if __name__ == "__main__":
     
     if 8 in compsToRun:
     
-        run_complexity_study()
+        run_pong_study()
         
         
     if 9 in compsToRun:
