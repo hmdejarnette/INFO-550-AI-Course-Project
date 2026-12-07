@@ -3,7 +3,7 @@ import algorithms as alg
 import numpy as np
 import copy
 
-compsToRun = [8]
+compsToRun = [10]
 
 
 def compare_random_agents(num_games=100):
@@ -1076,7 +1076,7 @@ def run_pong_study():
 
         learner, history = train_pong(
             num_games=3000,
-            eval_interval=300,
+            eval_interval=1000,
             numBalls=balls
         )
 
@@ -1088,7 +1088,7 @@ def run_pong_study():
         
         learner, history = train_pong_approx(
             num_games=3000,
-            eval_interval=300,
+            eval_interval=1000,
             numBalls=balls
         )
 
@@ -1132,7 +1132,7 @@ def run_gridgario_study():
 
         learner, history = train_gridgario(
             num_games=3000,
-            eval_interval=300,
+            eval_interval=1000,
             foodCount=foods,
             boardSize=20
         )
@@ -1145,7 +1145,7 @@ def run_gridgario_study():
 
         learner, history = train_gridgario_approx(
             num_games=3000,
-            eval_interval=300,
+            eval_interval=1000,
             foodCount=foods,
             boardSize=20
         )
@@ -1164,7 +1164,11 @@ def run_gridgario_study():
         learner.showFeatureImportance(
             alg.GRIDGARIO_FEATURE_MAP
         )        
-        
+
+## Number 10 Rollup!        
+def run_complexity_study():
+    run_pong_study()
+    run_gridgario_study()
 
 if __name__ == "__main__":
 
@@ -1405,3 +1409,7 @@ if __name__ == "__main__":
     if 9 in compsToRun:
     
         run_gridgario_study()
+        
+    if 10 in compsToRun:
+    
+        run_complexity_study()

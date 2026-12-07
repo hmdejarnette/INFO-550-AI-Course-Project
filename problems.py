@@ -696,13 +696,20 @@ class Pong:
 
 
     def getDiscreteFeatures(self):
-
+      
+        ball_col_zone = (
+            self.balls[0]["x"]
+            //
+            (self.width // 2)
+        )
+  
         return (
             self.getBallDirection(),
             self.getHorizontalDirection(),
             self.getVerticalDirection(),
             self.getDistanceBucket(),
-            self.getPaddleBucket()
+            self.getPaddleBucket(),
+            ball_col_zone
         )
         
 

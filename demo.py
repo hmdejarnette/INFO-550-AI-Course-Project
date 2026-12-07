@@ -2,29 +2,20 @@ import problems as prb
 import algorithms as alg
 import cv2
 
+from comparisons import (
+    train_pong,
+    train_gridgario_approx
+)
+
 def run_demo():
 
-    print("Running Progress Report Demos...")
+    print("Running Final Project Demos...")
 
     #
-    # TIC TAC TOE
+    # RANDOM AGENT : SNAKE
     #
 
-    print("\n===== TIC TAC TOE =====\n")
-
-    ttt = prb.Game(
-        prb.TicTacToe(),
-        alg.RandomAgent(),
-        alg.RandomAgent()
-    )
-
-    ttt.playGame()
-
-    #
-    # SNAKE
-    #
-
-    print("\n===== SNAKE =====\n")
+    print("\n===== RANDOM AGENT : SNAKE =====\n")
 
     snake = prb.Snake()
 
@@ -35,7 +26,6 @@ def run_demo():
     for _ in range(max_ticks):
 
         if snake.isTerminal():
-
             break
 
         move = agent.getMove(snake)
@@ -49,37 +39,50 @@ def run_demo():
         f"Length: {len(snake.snake)} "
         f"Ticks: {snake.ticks}"
     )
-
+    
+    cv2.destroyAllWindows()
+    
     #
-    # PONG
+    # TABULAR Q-LEARNING : PONG
     #
 
-    print("\n===== PONG =====\n")
+    print("\n===== TABULAR AGENT : PONG =====\n")
 
+    learner, history = train_pong(
+        num_games=3000,
+        eval_interval=300,
+        numBalls=1
+    )
+
+    learner.epsilon = 0
+    
+    print("\nRendering one evaluation game...\n")
+    
     pong = prb.Pong()
-
-    p0 = alg.RandomAgent()
-    p1 = alg.RandomAgent()
-
+    
+    opponent = alg.RandomAgent()
+    
     max_ticks = 250
-
+    
     for _ in range(max_ticks):
-
+    
         if pong.isTerminal():
-
             break
-
-        move0 = p0.getMove(pong)
-        move1 = p1.getMove(pong)
-
+    
+        move0 = learner.getMove(pong)
+    
+        move1 = opponent.getMove(pong)
+    
         pong.doMove(
             (
                 move0,
                 move1
             )
         )
-
+    
         pong.showState(20)
+    
+    cv2.destroyAllWindows()
 
     print(
         f"Winner: {pong.getWinner()} "
@@ -87,39 +90,51 @@ def run_demo():
     )
 
     #
-    # GRIDGARIO
+    # APPROXIMATE Q-LEARNING : GRIDGARIO
     #
 
-    print("\n===== GRIDGARIO =====\n")
+    print(
+        "\n===== APPROXIMATE AGENT : GRIDGARIO =====\n"
+    )
 
-    agar = prb.Agar()
+    learner, history = train_gridgario_approx(
+        num_games=3000,
+        eval_interval=300,
+        foodCount=10,
+        boardSize=20
+    )
 
-    agent = alg.RandomAgent()
+    learner.epsilon = 0
 
+    print("\nRendering one evaluation game...\n")
+
+    agar = prb.Agar(
+        foodCount=10,
+        boardSize=20
+    )
+    
     max_ticks = 250
-
+    
     for _ in range(max_ticks):
-
+    
         if agar.isTerminal():
-
             break
-
-        move = agent.getMove(agar)
-
+    
+        move = learner.getMove(agar)
+    
         agar.doMove(move)
-
+    
         agar.showState(20)
-
+    
+    cv2.destroyAllWindows()
     if agar.isTerminal():
 
         winner = agar.getWinner()
 
         if winner == 0:
-
             print("Player Wins!")
 
         elif winner == 1:
-
             print("Enemy Wins!")
 
     else:
@@ -130,22 +145,21 @@ def run_demo():
         )
 
     print(
-        f"Final Player Mass: {agar.player_mass}"
+        f"Final Player Mass: "
+        f"{agar.player_mass}"
     )
 
     print(
-        f"Final Enemy Mass: {agar.enemy_mass}"
+        f"Final Enemy Mass: "
+        f"{agar.enemy_mass}"
     )
 
     cv2.destroyAllWindows()
-
+    
+    
+    
 if __name__ == "__main__":
-    environments = [
-        prb.TicTacToe(),
-        prb.Snake(),
-        prb.Pong(),
-        prb.Agar()
-    ]
 
     print("\n===== DEMONSTRATIONS =====")
+
     run_demo()
