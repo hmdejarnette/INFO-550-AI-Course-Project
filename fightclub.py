@@ -20,7 +20,7 @@ class FightClubAgar(prb.Agar):
     ):
 
         super().__init__(
-            boardSize=boardSize + (enemy_count-1),
+            boardSize=boardSize + 5*(enemy_count-1),
             foodCount=foodCount + 2*(enemy_count-1)
         )
 
@@ -548,15 +548,6 @@ def play_match(
             "\nReached tick limit.\n"
         )
 
-    print(
-        f"Player Mass: "
-        f"{game.player_mass}"
-    )
-
-    print(
-        f"Enemy Mass: "
-        f"{game.enemy_mass}"
-    )
 
     cv2.waitKey(2000)
 
@@ -593,10 +584,19 @@ def main():
         )
     )
 
-    play_match(
-        ai,
-        enemy_count
-    )
+    while True:
+    
+        play_match(
+            ai,
+            enemy_count
+        )
+    
+        again = input(
+            "\nPlay again? (y/n): "
+        ).strip().lower()
+    
+        if again != "y":
+            break
 
 
 if __name__ == "__main__":
